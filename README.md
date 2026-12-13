@@ -1,7 +1,8 @@
 # Solana Memecoin Tracker
 
 Every hour while the computer is on, this tracker checks Solana memecoins and saves a report.
-You read the reports on a website: **http://localhost:8765** on this PC.
+You read the reports on a website: **http://localhost:8765** on this PC, and on your phone at
+**https://sanjo147.github.io/solana-memecoin-tracker/** (works even when the PC is off).
 The website keeps 14 days of hourly reports in `data/snapshots.db`. No report files are written.
 
 > Research tool only, not financial advice. Memecoins are extremely high risk, and a clean-looking
@@ -42,12 +43,17 @@ task on its page in the Claude app and choose a longer interval.
   `website.py serve` to `website.py serve --lan`, then run the script again. Windows asks once
   whether to let Python through the firewall. The website log, `logs\website.log`, shows the
   address to open on your phone.
-- **When the PC is off**: use the GitHub Pages copy (free). `.github/workflows/hourly.yml` runs the
-  free agent on GitHub's servers every hour and publishes the same website. It needs a **public**
-  GitHub repository, because free accounts only get Pages on public repos, so anyone with the link
-  can see the market data. The AI brief is not made there, since Claude runs on your PC.
-  GitHub turns off scheduled runs in a repository that has had no activity for 60 days.
-  Re-enable them from the repository's Actions tab.
+- **Anywhere, even when the PC is off**: https://sanjo147.github.io/solana-memecoin-tracker/
+  - `.github/workflows/hourly.yml` runs the free agent on GitHub's servers every hour and publishes
+    the same website on GitHub Pages (free). The repository is **public**, because free accounts
+    only get Pages on public repos, so anyone with the link can see the data and briefs.
+  - Each time the PC saves an AI brief, `cloud_sync.py` uploads it to the repo's `briefs` branch
+    and republishes the site, so the brief appears on the phone about a minute later. While the PC
+    is off, the phone site keeps updating the market data and shows the last brief the PC wrote.
+  - This uses the GitHub CLI's saved sign-in (`gh auth status`). Set `GITHUB_REPO = ""` in
+    `config.py` to stop sending briefs.
+  - GitHub turns off scheduled runs in a repository that has had no activity for 60 days. The
+    hourly brief uploads count as activity; if runs do stop, re-enable them from the Actions tab.
 
 ## Commands
 
@@ -87,4 +93,5 @@ the tracker uses GeckoTerminal's data instead.
 | `lookup.py` | Command-line data lookups (used by the AI task) |
 | `config.py` | Settings and filters |
 | `run_hourly.ps1` / `schedule_hourly.ps1` / `schedule_website.ps1` | Task scripts and their registration |
-| `.github/workflows/hourly.yml` | Optional cloud copy on GitHub Pages |
+| `.github/workflows/hourly.yml` | Cloud copy on GitHub Pages (hourly market scan, brief republish) |
+| `cloud_sync.py` | Uploads each AI brief to the phone site (`python cloud_sync.py` resends the newest) |
