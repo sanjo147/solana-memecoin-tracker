@@ -29,10 +29,15 @@ because its safety hasn't been checked.
 | Windows task `SolanaMemecoinAgent`: market report (`run_hourly.ps1`) | Every hour on the hour. A run missed while the PC was off happens once when it's back | Free |
 | Claude app task "Solana memecoin AI brief": AI brief | Every hour, a few minutes past the hour, while the Claude app is open | Your Claude plan's usage, no API credits |
 | Windows task `SolanaMemecoinWebsite`: the website | Starts when you sign in to Windows | Free |
+| Windows task `SolanaMemecoinGitPush`: pushes code changes to GitHub (`push_daily.ps1`) | Daily at 23:30, or as soon as the PC is back on if it was off | Free |
 
 To set the tasks up again, run `.\schedule_hourly.ps1` and `.\schedule_website.ps1`.
 To remove one, run `Unregister-ScheduledTask -TaskName <name> -Confirm:$false`.
-The logs are `logs\agent.log` and `logs\website.log`.
+The logs are `logs\agent.log`, `logs\website.log` and `logs\git_push.log`.
+
+The daily push commits every changed file that `.gitignore` doesn't exclude (the database, logs,
+old reports, `.env` and `.venv` stay on this PC). If the changes contain anything that looks like
+an API key or token, it stops without committing and says so in `logs\git_push.log`.
 
 Running Claude every hour uses a good share of your plan's limits. To run it less often, edit the
 task on its page in the Claude app and choose a longer interval.
@@ -93,5 +98,6 @@ the tracker uses GeckoTerminal's data instead.
 | `lookup.py` | Command-line data lookups (used by the AI task) |
 | `config.py` | Settings and filters |
 | `run_hourly.ps1` / `schedule_hourly.ps1` / `schedule_website.ps1` | Task scripts and their registration |
+| `push_daily.ps1` / `schedule_git_push.ps1` | Daily GitHub push with a secret check, and its registration |
 | `.github/workflows/hourly.yml` | Cloud copy on GitHub Pages (hourly market scan, brief republish) |
 | `cloud_sync.py` | Uploads each AI brief to the phone site (`python cloud_sync.py` resends the newest) |
