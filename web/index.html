@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Solana memecoin tracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <div>
+      <p class="kicker">Solana memecoins</p>
+      <h1 id="hour">Loading…</h1>
+    </div>
+    <label class="hour-pick">
+      <span>Hour</span>
+      <select id="run-select" aria-label="Choose an hour"></select>
+    </label>
+  </div>
+  <div id="spectrum" class="spectrum" role="img" aria-label="Risk mix"></div>
+  <ul id="legend" class="legend"></ul>
+  <p id="pulse" class="pulse"></p>
+</header>
+
+<main>
+  <section class="brief" aria-labelledby="brief-h">
+    <div class="sec-head">
+      <h2 id="brief-h">AI brief</h2>
+      <p id="brief-meta" class="meta"></p>
+    </div>
+    <div id="brief" class="brief-body"></div>
+    <button id="brief-more" class="text-btn" type="button" hidden>Read the full brief</button>
+  </section>
+
+  <section aria-labelledby="tok-h">
+    <div class="sec-head">
+      <h2 id="tok-h">Tokens this hour</h2>
+      <p id="tok-meta" class="meta"></p>
+    </div>
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search symbol, name or mint" aria-label="Search tokens">
+      <select id="sort" aria-label="Sort tokens">
+        <option value="volume_24h">Sort by 24h volume</option>
+        <option value="change_24h">Sort by 24h change</option>
+        <option value="change_1h">Sort by 1h change</option>
+        <option value="since_last_pct">Sort by change since last hour</option>
+        <option value="market_cap">Sort by market cap</option>
+        <option value="risk">Sort by risk, worst first</option>
+      </select>
+      <label class="check"><input id="show-risky" type="checkbox"> <span id="show-risky-label">Show high-risk tokens</span></label>
+    </div>
+    <div class="cols" aria-hidden="true">
+      <span>Token</span><span>Mcap</span><span>Liquidity</span><span>Vol 24h</span>
+      <span>24h</span><span>1h</span><span>Since last</span><span>Buy/sell</span><span>RugCheck</span>
+    </div>
+    <div id="tokens"></div>
+    <p id="dropped" class="dropped"></p>
+  </section>
+</main>
+
+<footer>
+  <p>Data from GeckoTerminal, DexScreener and RugCheck. Risk levels come from automated rules. Research only, not financial advice.</p>
+  <p id="updated"></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

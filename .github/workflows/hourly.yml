@@ -1,0 +1,66 @@
+# Free cloud copy of the website, for your phone when the PC is off.
+# Every hour GitHub runs the free (rule-based) agent and publishes the site to GitHub Pages.
+# The AI brief is not made here: it needs Claude, which runs on your PC.
+name: Hourly memecoin report
+
+on:
+  schedule:
+    - cron: "5 * * * *"   # every hour at :05 UTC (GitHub may start it a few minutes late)
+  workflow_dispatch:       # "Run workflow" button for a manual run
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Kolkata     # report times match your PC's clock
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      # The hourly history lives in a cache between runs (needed for "since last hour" and joined/dropped).
+      - name: Restore history
+        uses: actions/cache/restore@v4
+        with:
+          path: data/snapshots.db
+          key: history-${{ github.run_id }}
+          restore-keys: history-
+
+      - name: Run the free agent
+        run: python agent.py --free
+
+      - name: Save history
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/snapshots.db
+          key: history-${{ github.run_id }}
+
+      - name: Build the site
+        run: python website.py export _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: report
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
