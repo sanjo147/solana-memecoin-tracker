@@ -161,7 +161,7 @@ function renderBrief(ai, market) {
   if (!ai) {
     $("brief-meta").textContent = "";
     body.replaceChildren(el("p", { class: "brief-empty", text: state.view.latest
-      ? "No AI brief yet. The Claude app writes one every hour while this PC is on; the market data below updates either way."
+      ? "No AI brief yet. Claude writes one every hour while the PC is on; the market data below updates either way."
       : "No AI brief was written for this hour." }));
     return;
   }

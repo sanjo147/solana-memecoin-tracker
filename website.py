@@ -3,6 +3,7 @@
     python website.py serve           # http://localhost:8765 on this PC
     python website.py serve --lan     # also reachable from your phone on the same Wi-Fi
     python website.py export DIR      # write a static copy (used by the GitHub Pages workflow)
+    python website.py import-brief F  # store an AI brief sent from the PC (used by the workflow)
 
 The page reads two kinds of data, both built from the local database:
     data/latest.json        newest market report, newest AI brief, list of recent hours
@@ -124,6 +125,15 @@ def export(out: Path) -> None:
     print(f"Exported site with {n} hour{'' if n == 1 else 's'} of reports to {out}")
 
 
+def import_brief(path: Path) -> None:
+    if not path.is_file() or not path.read_text(encoding="utf-8").strip():
+        print("No AI brief from the PC yet.")
+        return
+    b = json.loads(path.read_text(encoding="utf-8"))
+    storage.save_report(b["key"], "ai", {"html": b["html"]}, created_at=b.get("created_at"))
+    print(f"Imported AI brief for {b['key']}")
+
+
 def main() -> int:
     if sys.stdout is None:  # started with pythonw (background task): no console, so log to a file
         log_dir = config.BASE_DIR / "logs"
@@ -138,10 +148,14 @@ def main() -> int:
     p_serve.add_argument("--lan", action="store_true", help="allow phones on the same Wi-Fi to connect")
     p_export = sub.add_parser("export", help="write a static copy of the site")
     p_export.add_argument("out", type=Path)
+    p_import = sub.add_parser("import-brief", help="store an AI brief sent from the PC (used by the cloud copy)")
+    p_import.add_argument("file", type=Path)
     args = parser.parse_args()
 
     if args.cmd == "serve":
         serve(args.port, args.lan)
+    elif args.cmd == "import-brief":
+        import_brief(args.file)
     else:
         export(args.out)
     return 0

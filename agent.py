@@ -256,8 +256,12 @@ def save_market_report(key: str, candidates: list[dict], prev: dict, preview: bo
 
 
 def save_brief(html_text: str, key: str | None = None) -> None:
-    storage.save_report(key or storage.run_key(), "ai", {"html": html_text.strip()})
-    print(f"Saved AI brief for {key or storage.run_key()} ({len(html_text):,} chars).")
+    import cloud_sync
+
+    key = key or storage.run_key()
+    storage.save_report(key, "ai", {"html": html_text.strip()})
+    print(f"Saved AI brief for {key} ({len(html_text):,} chars).")
+    print(cloud_sync.push_brief(storage.report(key, "ai")))
 
 
 def save_brief_file(path: str) -> int:

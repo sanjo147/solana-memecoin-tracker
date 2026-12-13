@@ -93,7 +93,7 @@ def _reports_table(conn: sqlite3.Connection) -> None:
     )
 
 
-def save_report(key: str, kind: str, payload: dict) -> None:
+def save_report(key: str, kind: str, payload: dict, created_at: str | None = None) -> None:
     import json
 
     cutoff = (datetime.now() - timedelta(days=REPORT_RETENTION_DAYS)).strftime("%Y-%m-%d")
@@ -101,7 +101,8 @@ def save_report(key: str, kind: str, payload: dict) -> None:
         _reports_table(conn)
         conn.execute(
             "INSERT OR REPLACE INTO reports (key, kind, created_at, payload) VALUES (?, ?, ?, ?)",
-            (key, kind, datetime.now().astimezone().isoformat(timespec="seconds"), json.dumps(payload, default=str)),
+            (key, kind, created_at or datetime.now().astimezone().isoformat(timespec="seconds"),
+             json.dumps(payload, default=str)),
         )
         conn.execute("DELETE FROM reports WHERE key < ?", (cutoff,))
 

@@ -1,12 +1,19 @@
 # Free cloud copy of the website, for your phone when the PC is off.
 # Every hour GitHub runs the free (rule-based) agent and publishes the site to GitHub Pages.
-# The AI brief is not made here: it needs Claude, which runs on your PC.
+# The AI brief is written on your PC; cloud_sync.py uploads it to the "briefs" branch and starts
+# this workflow in "brief" mode, which republishes the site without re-running the market scan.
 name: Hourly memecoin report
 
 on:
   schedule:
     - cron: "5 * * * *"   # every hour at :05 UTC (GitHub may start it a few minutes late)
   workflow_dispatch:       # "Run workflow" button for a manual run
+    inputs:
+      mode:
+        description: "full = market scan + publish; brief = publish the newest AI brief only"
+        default: full
+        type: choice
+        options: [full, brief]
 
 permissions:
   contents: read
@@ -40,7 +47,15 @@ jobs:
           restore-keys: history-
 
       - name: Run the free agent
+        if: github.event_name == 'schedule' || inputs.mode != 'brief'
         run: python agent.py --free
+
+      - name: Add the newest AI brief from the PC
+        run: |
+          if git fetch --depth 1 origin briefs 2>/dev/null; then
+            git show FETCH_HEAD:latest-brief.json > brief.json 2>/dev/null || true
+          fi
+          python website.py import-brief brief.json
 
       - name: Save history
         if: always()

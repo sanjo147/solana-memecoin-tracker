@@ -52,5 +52,10 @@ SNAPSHOT_RETENTION_DAYS = 30 # hourly history kept in data/snapshots.db for comp
 # --- Website ----------------------------------------------------------------
 WEB_PORT = 8765              # http://localhost:8765
 
+# --- Phone site (GitHub Pages copy) ----------------------------------------
+GITHUB_REPO = "sanjo147/solana-memecoin-tracker"  # "" = don't send AI briefs to the phone site
+BRIEF_BRANCH = "briefs"      # branch that holds the newest AI brief
+PAGES_WORKFLOW = "hourly.yml"
+
 HTTP_TIMEOUT = 20
 USER_AGENT = "memecoin-tracker/1.0"
